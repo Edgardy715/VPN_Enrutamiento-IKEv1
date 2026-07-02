@@ -1,0 +1,18 @@
+configure terminal
+
+hostname ISP
+
+interface GigabitEthernet0/0
+ description Conexion hacia Site1
+ ip address 192.0.2.2 255.255.255.252
+ no shutdown
+exit
+
+interface GigabitEthernet0/1
+ description Conexion hacia Site2
+ ip address 198.51.100.2 255.255.255.252
+ no shutdown
+exit
+
+end
+write memory

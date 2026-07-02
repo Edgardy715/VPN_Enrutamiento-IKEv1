@@ -1,0 +1,47 @@
+configure terminal
+hostname Site2
+
+! --- Interfaces Físicas ---
+interface GigabitEthernet0/0
+ description Hacia ISP
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description Hacia LAN SITE2
+ ip address 10.2.2.1 255.255.255.0
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.2
+
+! --- Fase 1: IKEv1 ---
+crypto isakmp policy 10
+ encr aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+exit
+crypto isakmp key claveSecreta123 address 192.0.2.1
+
+! --- Fase 2: IPSec ---
+crypto ipsec transform-set TS esp-aes 256 esp-sha256-hmac
+ mode tunnel
+exit
+crypto ipsec profile PERFIL_IPSEC
+ set transform-set TS
+exit
+
+! --- Interfaz Túnel VTI ---
+interface Tunnel0
+ description Tunnel VTI IKEv1 Hacia SITE1
+ ip address 172.16.1.2 255.255.255.0
+ tunnel source GigabitEthernet0/0
+ tunnel destination 192.0.2.1
+ tunnel mode ipsec ipv4
+ tunnel protection ipsec profile PERFIL_IPSEC
+exit
+
+! --- Enrutamiento Estático al Túnel ---
+ip route 10.1.1.0 255.255.255.0 Tunnel0
+end
+write memory
